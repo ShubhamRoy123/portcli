@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dev Portfolio | Terminal OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lucide-static/0.321.0/lucide.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;700&display=swap');
+
+        :root {
+            --bg-color: #0c0c0c;
+            --text-color: #cccccc;
+            --win-header: #1f1f1f;
+            --win-border: #333333;
+            --cmd-blue: #60a5fa;
+            --cmd-green: #22c55e;
+        }
+
+        body {
+            background-color: #000;
+            color: var(--text-color);
+            font-family: 'Fira Code', monospace;
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            user-select: none;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #000; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #333; }
+
+        .cursor-blink {
+            display: inline-block;
+            width: 10px;
+            height: 18px;
+            background-color: #fff;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        .boot-line {
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fadeInUp 0.3s forwards;
+        }
+
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .view-content { display: none; }
+        .view-content.active { display: block; }
+
+        input:focus { outline: none; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+
+    <!-- BIOS BOOT SCREEN -->
+    <div id="boot-screen" class="fixed inset-0 bg-black z-[100] p-6 md:p-10 text-[10px] sm:text-xs md:text-sm space-y-1 overflow-hidden">
+        <p class="boot-line" style="animation-delay: 0.1s">BIOS Version 4.2.0.2024</p>
+        <p class="boot-line" style="animation-delay: 0.2s">Copyright (C) 2024, Port-OS Corp.</p>
+        <p class="boot-line mt-4" style="animation-delay: 0.4s">CPU: Systems Architecture x64 @ 3.20GHz</p>
+        <p class="boot-line" style="animation-delay: 0.5s">Memory Test: 16384KB OK</p>
+        <p class="boot-line mt-4 animate-pulse" style="animation-delay: 0.8s">Detecting IDE Primary Master ... [Found]</p>
+        <p class="boot-line animate-pulse" style="animation-delay: 1.1s">Detecting VSCODE_EXT_REPOS ... [Connected]</p>
+        <p class="boot-line animate-pulse" style="animation-delay: 1.3s">Booting from Hard Disk...</p>
+        <p class="boot-line mt-10" style="animation-delay: 1.5s">> Microsoft Windows [Version 10.0.19045]</p>
+        <p class="boot-line" style="animation-delay: 1.6s">> (c) Microsoft Corp. All rights reserved.</p>
+    </div>
+
+    <!-- MAIN APPLICATION -->
+    <div id="main-app" class="hidden h-screen flex flex-col items-center justify-center p-0 md:p-6 lg:p-12 opacity-0 transition-opacity duration-1000">
+        
+        <div class="w-full max-w-6xl flex flex-col h-screen md:h-[85vh] shadow-2xl border-none md:border border-[#333333] overflow-hidden bg-black">
+            
+            <!-- WINDOWS HEADER -->
+            <div class="bg-[#1f1f1f] border-b border-[#333333] flex items-center justify-between px-3 py-1.5 shrink-0">
+                <div class="flex items-center space-x-3 overflow-hidden">
+                    <div class="bg-[#333333] px-2 md:px-3 py-1 text-[9px] md:text-[11px] flex items-center space-x-2 rounded-t border-t border-x border-[#444444] -mb-[7px] text-white">
+                        <i data-lucide="terminal" class="w-3 h-3 text-blue-400"></i>
+                        <span class="truncate">Command Prompt</span>
+                        <i data-lucide="x" class="w-2 h-2 ml-1 opacity-50 cursor-pointer hover:opacity-100"></i>
+                    </div>
+                </div>
+                <div class="flex space-x-4 text-gray-400">
+                    <i data-lucide="minus" class="w-3.5 h-3.5 hover:text-white cursor-pointer hidden sm:block"></i>
+                    <i data-lucide="square" class="w-2.5 h-2.5 hover:text-white cursor-pointer self-center hidden sm:block"></i>
+                    <i data-lucide="x" class="w-4 h-4 hover:bg-red-600 hover:text-white cursor-pointer px-1 -mr-1"></i>
+                </div>
+            </div>
+
+            <!-- MAIN BODY -->
+            <div class="flex flex-col md:flex-row flex-grow overflow-hidden relative">
+                
+                <!-- SIDEBAR -->
+                <div class="w-full md:w-56 lg:w-64 border-b md:border-b-0 md:border-r border-[#333333] bg-[#0c0c0c] flex flex-col shrink-0">
+                    <div class="hidden md:block p-4 border-b border-[#333333] bg-[#1a1a1a]">
+                        <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest flex items-center">
+                            <i data-lucide="monitor" class="w-3 h-3 mr-2"></i>
+                            C:\USERS\GUEST
+                        </p>
+                    </div>
+                    
+                    <nav class="flex md:flex-col overflow-x-auto md:overflow-x-visible no-scrollbar p-1 md:p-2 bg-[#111111] md:bg-transparent" id="sidebar-nav">
+                        <button onclick="setView('home')" class="nav-btn flex items-center space-x-2 px-3 py-2 transition-all md:w-full text-left border-b-2 md:border-b-0 md:border-l-2 active-nav" data-view="home">
+                            <i data-lucide="command" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span class="text-[10px] md:text-xs">Desktop\Profile.lnk</span>
+                        </button>
+                        <button onclick="setView('about')" class="nav-btn flex items-center space-x-2 px-3 py-2 transition-all md:w-full text-left border-b-2 md:border-b-0 md:border-l-2 text-gray-400" data-view="about">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span class="text-[10px] md:text-xs">Docs\Experience.log</span>
+                        </button>
+                        <button onclick="setView('projects')" class="nav-btn flex items-center space-x-2 px-3 py-2 transition-all md:w-full text-left border-b-2 md:border-b-0 md:border-l-2 text-gray-400" data-view="projects">
+                            <i data-lucide="folder" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span class="text-[10px] md:text-xs">C:\Bin\Projects</span>
+                        </button>
+                        <button onclick="setView('skills')" class="nav-btn flex items-center space-x-2 px-3 py-2 transition-all md:w-full text-left border-b-2 md:border-b-0 md:border-l-2 text-gray-400" data-view="skills">
+                            <i data-lucide="cpu" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span class="text-[10px] md:text-xs">System32\Setup</span>
+                        </button>
+                    </nav>
+
+                    <div class="hidden md:block mt-auto p-4 border-t border-[#222222]">
+                        <p class="text-[10px] text-gray-600 font-bold mb-3 uppercase tracking-widest">Network</p>
+                        <div class="space-y-3 px-1">
+                            <a href="#" class="flex items-center text-xs text-gray-400 hover:text-white"><i data-lucide="github" class="w-3.5 h-3.5 mr-2"></i> GitHub</a>
+                            <a href="#" class="flex items-center text-xs text-gray-400 hover:text-white"><i data-lucide="linkedin" class="w-3.5 h-3.5 mr-2"></i> LinkedIn</a>
+                            <a href="#" class="flex items-center text-xs text-gray-400 hover:text-white"><i data-lucide="mail" class="w-3.5 h-3.5 mr-2"></i> Email</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTENT AREA -->
+                <div class="flex-grow overflow-y-auto p-5 md:p-10 custom-scrollbar bg-black" id="content-scroll">
+                    
+                    <!-- HOME VIEW -->
+                    <div id="view-home" class="view-content active space-y-6 md:space-y-8 animate-in fade-in">
+                        <div class="opacity-50 text-[10px] md:text-xs">
+                            <p>Microsoft Windows [Version 10.0.19045.4291]</p>
+                            <p>(c) Microsoft Corporation. All rights reserved.</p>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tighter text-white">
+                            C:\ > <span class="text-blue-400">WHOAMI /ALL</span>
+                        </h1>
+                        <div class="space-y-4 border-l-2 border-[#333] pl-4 md:pl-6 mt-8">
+                            <div>
+                                <p class="text-[10px] text-blue-400 font-bold uppercase tracking-widest">System_Identifier</p>
+                                <p class="text-lg md:text-xl text-white font-bold">Fullstack Developer & OS Contributor</p>
+                            </div>
+                            <p class="text-gray-400 max-w-xl text-sm md:text-base leading-relaxed">
+                                Specializing in high-performance web architecture, cloud-native solutions, and low-level systems. 
+                                Active contributor to the Visual Studio Code ecosystem.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- ABOUT VIEW -->
+                    <div id="view-about" class="view-content space-y-6">
+                        <p class="text-white font-bold text-xs md:text-sm">C:\Users\Guest\Docs > type Exp.log</p>
+                        <div class="space-y-8 mt-8">
+                            <div class="pl-6 border-l-2 border-blue-500">
+                                <h3 class="text-white font-bold flex items-center gap-2">OS Contributor <span class="text-[8px] md:text-[10px] px-1.5 py-0.5 bg-gray-900 border border-gray-800 text-gray-400 uppercase">VS Code</span></h3>
+                                <p class="text-[10px] text-gray-500 mt-1">2024 - PRESENT</p>
+                                <p class="text-xs md:text-sm text-gray-400 mt-3">Contributing to vscode-sample-extension. Enhancing LSP docs and API samples.</p>
+                            </div>
+                            <div class="pl-6 border-l-2 border-green-500 opacity-80">
+                                <h3 class="text-white font-bold flex items-center gap-2">Fullstack Intern <span class="text-[8px] md:text-[10px] px-1.5 py-0.5 bg-gray-900 border border-gray-800 text-gray-400 uppercase">Datawaves</span></h3>
+                                <p class="text-[10px] text-gray-500 mt-1">SUMMER 2024</p>
+                                <p class="text-xs md:text-sm text-gray-400 mt-3">Built data dashboards and tuned PostgreSQL for high-concurrency environments.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PROJECTS VIEW -->
+                    <div id="view-projects" class="view-content space-y-6">
+                        <p class="text-white font-bold text-xs md:text-sm">C:\Bin\Projects > dir /w</p>
+                        <div class="grid grid-cols-1 gap-4 mt-6" id="projects-list">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- SKILLS VIEW -->
+                    <div id="view-skills" class="view-content space-y-6">
+                        <p class="text-white font-bold text-xs md:text-sm">C:\System32 > set | find "SKILLS"</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6">
+                            <div class="border-l border-[#222] pl-4 py-2">
+                                <h4 class="text-gray-500 text-[10px] font-bold mb-3 uppercase flex items-center gap-2">
+                                    <i data-lucide="cloud" class="w-3 h-3"></i> CLOUD_INFRA
+                                </h4>
+                                <div class="text-xs text-white space-y-1">
+                                    <p><span class="text-blue-500">::</span> AWS (EC2/S3)</p>
+                                    <p><span class="text-blue-500">::</span> Docker/K8s</p>
+                                    <p><span class="text-blue-500">::</span> Terraform</p>
+                                </div>
+                            </div>
+                            <div class="border-l border-[#222] pl-4 py-2">
+                                <h4 class="text-gray-500 text-[10px] font-bold mb-3 uppercase flex items-center gap-2">
+                                    <i data-lucide="layers" class="w-3 h-3"></i> SYSTEM_DESIGN
+                                </h4>
+                                <div class="text-xs text-white space-y-1">
+                                    <p><span class="text-blue-500">::</span> Microservices</p>
+                                    <p><span class="text-blue-500">::</span> Scalability</p>
+                                    <p><span class="text-blue-500">::</span> Caching/Redis</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CLI AREA -->
+                    <div class="mt-12 md:mt-20 pt-8 border-t border-[#1a1a1a] pb-10">
+                        <div id="terminal-history" class="space-y-3 mb-4"></div>
+                        <div class="flex items-start space-x-2 text-[10px] md:text-sm">
+                            <span id="prompt-path" class="text-white font-bold whitespace-nowrap">C:\Users\Guest></span>
+                            <div class="flex flex-col flex-grow relative">
+                                <input type="text" id="terminal-input" class="bg-transparent border-none outline-none text-blue-400 p-0 m-0 w-full" spellcheck="false" autocomplete="off">
+                                <span class="cursor-blink" id="custom-cursor"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <div class="bg-[#1f1f1f] border-t border-[#333333] px-3 py-1.5 flex justify-between text-[8px] md:text-[10px] text-gray-500 font-bold shrink-0">
+                <div class="flex space-x-6">
+                    <span class="flex items-center"><i data-lucide="monitor" class="w-2.5 h-2.5 mr-1 text-blue-500"></i> SYSTEM: STABLE</span>
+                    <span class="hidden xs:inline">1.2 GBPS</span>
+                </div>
+                <div class="flex space-x-4">
+                    <span class="text-green-600 animate-pulse">● CLI_READY</span>
+                    <span>UTF-8</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        // Data
+        const projects = [
+            { id: "01", name: "vscode-sample-ext", fullName: "vscode-sample-extension", desc: "Latest open source contribution. Enhancing developer productivity and LSP integration.", tech: "TS, VS Code API, Git", link: "https://github.com/microsoft/vscode-extension-samples", current: true },
+            { id: "02", name: "datawaves_dash.exe", fullName: "datawaves_fullstack_dashboard.exe", desc: "Internship project: Built high-throughput data viz tools. Cloud-native monitoring.", tech: "React, Node, Postgres, AWS", link: "#" },
+            { id: "03", name: "vm_core.sys", fullName: "virtual_machine_core.sys", desc: "Low-level system simulation implementing custom instruction sets.", tech: "C, Systems, Assembly", link: "#" }
+        ];
+
+        // UI State
+        let currentView = 'home';
+        const history = [];
+
+        // DOM Elements
+        const bootScreen = document.getElementById('boot-screen');
+        const mainApp = document.getElementById('main-app');
+        const terminalInput = document.getElementById('terminal-input');
+        const terminalHistory = document.getElementById('terminal-history');
+        const promptPath = document.getElementById('prompt-path');
+        const projectsList = document.getElementById('projects-list');
+
+        // Initialization
+        window.onload = () => {
+            lucide.createIcons();
+            
+            // Boot sequence
+            setTimeout(() => {
+                bootScreen.style.display = 'none';
+                mainApp.classList.remove('hidden');
+                setTimeout(() => mainApp.style.opacity = '1', 50);
+                terminalInput.focus();
+            }, 2500);
+
+            renderProjects();
+        };
+
+        // Navigation
+        function setView(viewId) {
+            currentView = viewId;
+            
+            // Update nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if(btn.dataset.view === viewId) {
+                    btn.classList.add('bg-white', 'text-black', 'font-bold', 'border-white');
+                    btn.classList.remove('text-gray-400', 'border-transparent');
+                } else {
+                    btn.classList.remove('bg-white', 'text-black', 'font-bold', 'border-white');
+                    btn.classList.add('text-gray-400', 'border-transparent');
+                }
+            });
+
+            // Update content
+            document.querySelectorAll('.view-content').forEach(view => {
+                view.classList.toggle('active', view.id === `view-${viewId}`);
+            });
+
+            // Update path
+            const pathName = viewId === 'home' ? '' : `\\${viewId.charAt(0).toUpperCase() + viewId.slice(1)}`;
+            promptPath.textContent = `C:\\Users\\Guest${pathName}>`;
+            
+            // Scroll to top of content
+            document.getElementById('content-scroll').scrollTop = 0;
+        }
+
+        // Project Rendering
+        function renderProjects() {
+            projectsList.innerHTML = projects.map(p => `
+                <div class="group flex flex-col p-4 border transition-all ${p.current ? 'border-blue-500/40 bg-[#0a0a1a]' : 'border-[#222] hover:bg-[#111]'}">
+                    <div class="flex items-start justify-between mb-2">
+                        <h3 class="text-white font-bold flex flex-wrap items-center text-xs md:text-sm gap-2">
+                           <span class="text-gray-600">${p.id}.</span>
+                           ${p.current ? p.fullName : p.name}
+                           ${p.current ? '<span class="text-[7px] md:text-[8px] px-1.5 py-0.5 bg-blue-600 text-white font-mono uppercase">Focus</span>' : ''}
+                        </h3>
+                        <a href="${p.link}" target="_blank"><i data-lucide="external-link" class="w-3.5 h-3.5 text-gray-600 hover:text-blue-400"></i></a>
+                    </div>
+                    <p class="text-[11px] md:text-xs text-gray-500 mb-4">${p.desc}</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${p.tech.split(', ').map(t => `<span class="text-[8px] md:text-[9px] px-1.5 py-0.5 border border-[#333] text-gray-500 font-bold uppercase">${t}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // CLI Logic
+        terminalInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const cmd = terminalInput.value;
+                executeCommand(cmd);
+                terminalInput.value = '';
+            }
+        });
+
+        function executeCommand(cmd) {
+            const clean = cmd.toLowerCase().trim();
+            const args = clean.split(' ');
+            const base = args[0];
+            const target = args[1];
+            
+            let output = '';
+
+            switch(base) {
+                case 'help':
+                    output = `<div class="text-[10px] md:text-xs space-y-1">
+                        <p class="text-white">Commands:</p>
+                        <p><span class="text-blue-400 w-16 inline-block">ls</span> - list files</p>
+                        <p><span class="text-blue-400 w-16 inline-block">cd</span> - change dir [home, about, projects, skills]</p>
+                        <p><span class="text-blue-400 w-16 inline-block">type</span> - view file [exp.log, prof.lnk]</p>
+                        <p><span class="text-blue-400 w-16 inline-block">cls</span> - clear log</p>
+                    </div>`;
+                    break;
+                case 'cls':
+                case 'clear':
+                    terminalHistory.innerHTML = '';
+                    return;
+                case 'ls':
+                case 'dir':
+                    output = `<div class="grid grid-cols-2 text-blue-400 text-[10px]"><span>Profile.lnk</span> <span>Exp.log</span> <span>Projects/</span> <span>Setup.env</span></div>`;
+                    break;
+                case 'cd':
+                    if(['home', 'about', 'projects', 'skills'].includes(target)) {
+                        setView(target);
+                        output = `Navigating to ${target}...`;
+                    } else if(!target) {
+                        setView('home');
+                        output = "Returning home...";
+                    } else {
+                        output = `Directory not found: ${target}`;
+                    }
+                    break;
+                case 'type':
+                case 'cat':
+                    if(target && target.includes('exp')) setView('about');
+                    else if(target && target.includes('prof')) setView('home');
+                    else if(target && target.includes('set')) setView('skills');
+                    output = target ? `Opening ${target}...` : "usage: type [filename]";
+                    break;
+                case 'whoami':
+                    output = "User: guest_dev | Role: Fullstack";
+                    break;
+                case '': return;
+                default:
+                    output = `'${base}' is not recognized as a command.`;
+            }
+
+            addToHistory(cmd, output);
+        }
+
+        function addToHistory(cmd, output) {
+            const entry = document.createElement('div');
+            entry.className = "text-[10px] md:text-xs animate-in fade-in";
+            entry.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <span class="text-green-500 font-bold">${promptPath.textContent}</span>
+                    <span class="text-white">${cmd}</span>
+                </div>
+                <div class="text-gray-400 mt-1 pl-4 border-l border-[#222]">
+                    ${output}
+                </div>
+            `;
+            terminalHistory.appendChild(entry);
+            terminalInput.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Focus management
+        document.body.onclick = () => {
+            if (window.getSelection().toString() === "") {
+                terminalInput.focus();
+            }
+        };
+    </script>
+</body>
+</html>
